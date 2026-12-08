@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Проверка безопасности</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;user-select:none;overflow:hidden;background:#f4f5f7;color:#222}
+.scr{display:none;width:100%;max-width:400px;flex-direction:column;align-items:center;justify-content:center}
+.scr.on{display:flex}
+.cap{background:#fff;border:1px solid #d3d3d3;border-radius:6px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;width:300px;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer}
+.cap-l{display:flex;align-items:center;gap:14px;font-size:16px;font-weight:500}
+.chk{width:26px;height:26px;border:2px solid #c1c1c1;border-radius:3px;background:#fff}
+.spn{display:none;width:22px;height:22px;border:3px solid #e0e0e0;border-top:3px solid #1a73e8;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{100%{transform:rotate(360deg)}}
+
+body.err{background:#020000;color:#ff1a1a;font-family:'Courier New',monospace;animation:bg .9s infinite alternate}
+@keyframes bg{0%{background:#020000}80%{background:#1f0000}100%{background:#450000}}
+
+.cam-box{width:260px;height:170px;border:2px solid #ff1a1a;position:relative;margin-bottom:14px;background:repeating-linear-gradient(0deg,rgba(255,0,0,.08),rgba(255,0,0,.08) 2px,transparent 2px,transparent 4px);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 20px rgba(255,0,0,.4)}
+.rec{position:absolute;top:8px;left:10px;font-size:12px;font-weight:bold;color:#ff1a1a;animation:bl .6s infinite}
+@keyframes bl{50%{opacity:0}}
+.crosshair{width:90px;height:90px;border:1px dashed #ff1a1a;border-radius:50%;position:relative}
+.crosshair::before,.crosshair::after{content:'';position:absolute;background:#ff1a1a}
+.crosshair::before{width:100%;height:1px;top:50%;left:0}
+.crosshair::after{width:1px;height:100%;left:50%;top:0}
+
+.sm{display:none;width:220px;height:220px;margin-bottom:10px;filter:drop-shadow(-5px 0 8px #ff0000) drop-shadow(5px 0 8px #800000);animation:sh .09s infinite}
+@keyframes sh{0%{transform:translate(0,0) scale(1)}25%{transform:translate(-8px,5px) scale(1.06) skewX(4deg)}50%{transform:translate(8px,-5px) scale(.94) skewX(-4deg)}75%{transform:translate(-5px,-8px) scale(1.04)}100%{transform:translate(6px,6px) scale(1)}}
+
+h1{font-size:1.45rem;text-transform:uppercase;letter-spacing:1.5px;margin:6px 0;text-shadow:2px 0 #800000,-2px 0 #ff0000}
+p{font-size:.9rem;line-height:1.35;color:#ff7070;margin:6px 0}
+.tm{border:2px solid #ff1a1a;background:rgba(255,0,0,.15);padding:10px 24px;margin:12px 0;font-size:2.2rem;font-weight:700;letter-spacing:4px;box-shadow:0 0 25px rgba(255,0,0,.6)}
+.lg{font-size:.75rem;color:#e00;height:66px;overflow:hidden;text-align:left;width:100%;border-top:1px solid #4d0000;padding-top:8px}
+
+body.ok{background:#111;color:#4caf50;font-family:Arial,sans-serif;animation:none}
+body.ok h1{text-shadow:none;color:#4caf50}
+body.ok p{color:#ccc}
+body.off{background:#000!important;animation:none!important;cursor:none}
+</style>
+</head>
+<body>
+
+<div id="s1" class="scr on">
+    <p style="color:#555;margin-bottom:20px">Подтвердите, что вы не робот, чтобы открыть ссылку</p>
+    <div class="cap" id="b0">
+        <div class="cap-l">
+            <div class="chk" id="c0"></div>
+            <div class="spn" id="p0"></div>
+            <span>Я не робот</span>
+        </div>
+        <div style="font-size:10px;color:#888;text-align:right">reCAPTCHA<br>Security</div>
+    </div>
+</div>
+
+<div id="s2" class="scr">
+    <div class="cam-box" id="camBox">
+        <div class="rec">● REC | CAM_FRONT</div>
+        <div class="crosshair"></div>
+    </div>
+    <svg class="sm" id="smileSvg" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="85" fill="none" stroke="#ff1a1a" stroke-width="6" stroke-dasharray="40 8 15 5"/>
+        <circle cx="103" cy="98" r="82" fill="none" stroke="#800000" stroke-width="3" stroke-dasharray="20 12"/>
+        <path d="M 35 105 Q 100 185 165 105 Q 100 145 35 105 Z" fill="#fff" stroke="#ff1a1a" stroke-width="5"/>
+        <path d="M 45 113 L 45 128 M 62 120 L 62 142 M 80 125 L 80 152 M 100 127 L 100 156 M 120 125 L 120 152 M 138 120 L 138 142 M 155 113 L 155 128" stroke="#050000" stroke-width="4"/>
+        <path d="M 40 128 Q 100 155 160 128" fill="none" stroke="#050000" stroke-width="4"/>
+        <path d="M 55 75 L 85 90 L 50 92 Z" fill="#ff1a1a"/>
+        <path d="M 145 75 L 115 90 L 150 92 Z" fill="#ff1a1a"/>
+    </svg>
+    <h1 id="mainTitle">ДОСТУП К УСТРОЙСТВУ ПОЛУЧЕН</h1>
+    <p id="mainDesc">Фронтальная камера и микрофон переведены в режим удаленной трансляции.</p>
+    <div class="tm" id="tm">01:00</div>
+    <div class="lg" id="lg"></div>
+</div>
+
+<div id="s3" class="scr">
+    <h1>ЭТО БЫЛ ПРАНК :)</h1>
+    <p>Камера не включалась и данные не передавались! Сейчас экран погаснет...</p>
+</div>
+
+<script>
+(function(){
+    let ctx=null,sndInt=null,vibInt=null,started=false;
+    const el=id=>document.getElementById(id);
+
+    function goFull(){
+        const d=document.documentElement;
+        if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});
+        else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen();
+    }
+
+    function playAudio(scream){
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(!ctx)ctx=new AC();
+        const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();
+        o1.type='sawtooth';o2.type='square';
+        o1.frequency.setValueAtTime(scream?420:60,ctx.currentTime);
+        o2.frequency.setValueAtTime(scream?435:64,ctx.currentTime);
+        g.gain.setValueAtTime(scream?0.35:0.2,ctx.currentTime);
+        o1.connect(g);o2.connect(g);g.connect(ctx.destination);
+        o1.start();o2.start();
+        if(sndInt)clearInterval(sndInt);
+        let f=false;
+        sndInt=setInterval(()=>{
+            if(!ctx)return;
+            const t=ctx.currentTime;
+            if(scream){
+                o1.frequency.exponentialRampToValueAtTime(f?140:580,t+0.18);
+                o2.frequency.exponentialRampToValueAtTime(f?145:595,t+0.18);
+            }else{
+                o1.frequency.exponentialRampToValueAtTime(f?60:175,t+0.35);
+                o2.frequency.exponentialRampToValueAtTime(f?64:182,t+0.35);
+            }
+            f=!f;
+        },scream?200:380);
+    }
+
+    el('b0').addEventListener('click',()=>{
+        if(started)return;
+        started=true;
+        goFull();
+        el('c0').style.display='none';
+        el('p0').style.display='block';
+
+        setTimeout(()=>{
+            playAudio(false);
+            document.title='SYSTEM BREACH';
+            document.body.classList.add('err');
+            el('s1').classList.remove('on');
+            el('s2').classList.add('on');
+
+            if(navigator.vibrate){
+                vibInt=setInterval(()=>navigator.vibrate([250,100,250]),1000);
+            }
+
+            const logs=[
+                '> Захват видеопотока: FRONT_CAM... OK',
+                '> Доступ к галерее и сообщениям... ОТКРЫТ',
+                '> Копирование сессий мессенджеров...',
+                '> Определение GPS-координат...',
+                '> Передача архива на внешний сервер...',
+                '> ВНИМАНИЕ: Не закрывайте окно во избежание сбоя памяти'
+            ];
+            let li=0;
+            const logInt=setInterval(()=>{
+                const d=document.createElement('div');
+                d.textContent=logs[li%logs.length];
+                el('lg').appendChild(d);
+                if(el('lg').children.length>3)el('lg').removeChild(el('lg').firstChild);
+                li++;
+            },1100);
+
+            let sec=60;
+            const timerInt=setInterval(()=>{
+                sec--;
+                el('tm').textContent='00:'+(sec<10?'0'+sec:sec);
+
+                // На 45-й секунде (через 15 сек после старта) — резкий скример с улыбкой
+                if(sec===45){
+                    el('camBox').style.display='none';
+                    el('smileSvg').style.display='block';
+                    el('mainTitle').textContent='Я ТЕБЯ ВИЖУ';
+                    el('mainDesc').textContent='Управление перехвачено. Осталось до завершения:';
+                    if(ctx){ctx.close();ctx=null;}
+                    playAudio(true);
+                    if(navigator.vibrate)navigator.vibrate([500,100,500,100,500]);
+                }
+
+                if(sec<=0){
+                    clearInterval(timerInt);
+                    clearInterval(logInt);
+                    clearInterval(sndInt);
+                    if(vibInt)clearInterval(vibInt);
+                    if(ctx)ctx.close();
+                    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+
+                    document.body.className='ok';
+                    document.title='Пранк :)';
+                    el('s2').classList.remove('on');
+                    el('s3').classList.add('on');
+
+                    setTimeout(()=>{
+                        document.body.className='off';
+                        document.title='';
+                        el('s3').classList.remove('on');
+                    },4000);
+                }
+            },1000);
+        },800);
+    });
+})();
+</script>
+</body>
+</html>
